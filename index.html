@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CliniqueRDV Pro — نظام حجز المواعيد الطبية</title>
+<meta name="description" content="Système complet de rendez-vous pour cliniques et cabinets médicaux : réservation en ligne, agenda, patients, caisse, statistiques.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://images.unsplash.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{--brand:#0e7490;--ink:#0f172a;--mut:#64748b;--bg:#f8fafc;--card:#fff;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--brand)}button{cursor:pointer;font:inherit}input,select,textarea{font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:.6rem;width:100%}
+.top{background:var(--ink);color:#fff;padding:.5rem 1rem;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;font-size:.9rem}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:1rem;padding:.7rem 1rem;z-index:50;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.25rem;color:var(--brand)}nav .sp{flex:1}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:.7rem;padding:.65rem 1.1rem;font-weight:700}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}.btn.small{padding:.35rem .7rem;font-size:.85rem}
+.btn.red{background:var(--bad)}.btn.green{background:var(--ok)}.btn.grey{background:#475569}
+.hero{position:relative;color:#fff}.hero img{width:100%;height:480px;object-fit:cover;display:block;filter:brightness(.55)}
+.hero .in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:2rem;max-width:1100px;margin:auto}
+.hero h1{font-size:clamp(1.8rem,5vw,3.2rem);margin:.3rem 0}.hero p{max-width:620px;font-size:1.1rem}
+.wrap{max-width:1100px;margin:auto;padding:1.2rem}h2{margin:1.6rem 0 .8rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card img{width:100%;height:160px;object-fit:cover;border-radius:.7rem}
+.price{font-weight:800;color:var(--brand);font-size:1.15rem}.mut{color:var(--mut)}.badge{display:inline-block;padding:.15rem .55rem;border-radius:2rem;font-size:.78rem;font-weight:700;background:#e0f2fe;color:#075985}
+.badge.ok{background:#dcfce7;color:#166534}.badge.warn{background:#fef3c7;color:#92400e}.badge.bad{background:#fee2e2;color:#991b1b}
+form.book{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1.2rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+label{font-size:.88rem;font-weight:600;display:block;margin-bottom:.3rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem}.kpi{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1rem}.kpi b{font-size:1.7rem;color:var(--brand)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:1rem;overflow:hidden}th,td{padding:.6rem;border-bottom:1px solid var(--line);text-align:start;font-size:.92rem}
+.tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}.tabs button{border:1px solid var(--line);background:#fff;border-radius:2rem;padding:.5rem 1rem;font-weight:700}.tabs button.on{background:var(--brand);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:1rem}.modal.open{display:flex}
+.modal .box{background:#fff;border-radius:1rem;padding:1.4rem;max-width:420px;width:100%}
+.bar{display:flex;align-items:flex-end;gap:6px;height:140px;background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1rem}.bar div{flex:1;background:var(--brand);border-radius:4px 4px 0 0;min-height:4px;position:relative}.bar span{position:absolute;bottom:-1.3rem;left:50%;transform:translateX(-50%);font-size:.65rem;color:var(--mut)}
+footer{background:var(--ink);color:#cbd5e1;padding:2rem 1rem;margin-top:2rem}.hidden{display:none!important}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}.grow{flex:1}
+@media(max-width:640px){.hero img{height:380px}table{font-size:.82rem}}
+</style></head><body>
+<div class="top"><span id="topAddr">📍 Votre adresse, Casablanca</span><span>📞 <span id="topTel">+212 6 00 00 00 00</span> · 🕘 Lun–Sam 9h–19h</span></div>
+<nav><span class="logo" id="brandName">CliniqueRDV Pro</span><span class="sp"></span>
+<a href="#services" data-i="services">Services</a><a href="#medecins" data-i="doctors">Médecins</a><a href="#rdv" data-i="book">Rendez-vous</a>
+<button class="btn ghost small" data-act="lang">العربية</button>
+<button class="btn small" data-act="staff" data-i="staff">Espace Équipe</button></nav>
+
+<header class="hero"><img src="https://images.unsplash.com/photo-1666214280557-f1b5022eb634?w=1600&q=80" alt="">
+<div class="in"><span class="badge" data-i="heroBadge">Démo concept — clinique fictive</span>
+<h1 id="heroTitle">Votre santé, un rendez-vous en 1 minute</h1>
+<p data-i="heroSub">Réservez en ligne, recevez votre confirmation, et la clinique gère agenda, patients et caisse dans un seul système.</p>
+<div class="row"><a class="btn" href="#rdv" data-i="bookNow">Prendre rendez-vous</a><a class="btn ghost" href="#services" data-i="seeServices">Voir les services</a></div></div></header>
+
+<main class="wrap" id="publicView">
+<h2 id="services" data-i="services">Services</h2><div class="grid" id="svcGrid"></div>
+<h2 id="medecins" data-i="doctors">Médecins</h2><div class="grid" id="docGrid"></div>
+<h2 id="rdv" data-i="book">Rendez-vous</h2>
+<form class="book" id="bookForm">
+<div><label data-i="fName">Nom complet</label><input id="bName" required maxlength="80"></div>
+<div><label data-i="fPhone">Téléphone</label><input id="bPhone" required maxlength="20" inputmode="tel"></div>
+<div><label data-i="fSvc">Service</label><select id="bSvc"></select></div>
+<div><label data-i="fDoc">Médecin</label><select id="bDoc"></select></div>
+<div><label data-i="fDate">Date</label><input id="bDate" type="date" required></div>
+<div><label data-i="fTime">Heure</label><select id="bTime"></select></div>
+<div><label data-i="fNote">Motif / note</label><input id="bNote" maxlength="160"></div>
+<div style="align-self:end"><button class="btn" type="submit" data-i="confirm">Confirmer le rendez-vous</button></div>
+</form><p id="bookMsg" class="mut"></p>
+<div class="grid" style="margin-top:1rem">
+<div class="card"><img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=900&q=80" alt=""><h3 data-i="g1">Accueil moderne</h3><p class="mut" data-i="g1s">File d'attente réduite, dossiers prêts avant votre arrivée.</p></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=900&q=80" alt=""><h3 data-i="g2">Dossier numérique</h3><p class="mut" data-i="g2s">Historique, ordonnances et paiements centralisés.</p></div>
+<div class="card"><img src="https://images.unsplash.com/photo-1538108149393-fbbd81895907?w=900&q=80" alt=""><h3 data-i="g3">Suivi continu</h3><p class="mut" data-i="g3s">Rappels et contrôles planifiés automatiquement.</p></div>
+</div></main>
+
+<main class="wrap hidden" id="dashView">
+<div class="row"><h2 class="grow" data-i="dash">Tableau de bord clinique</h2><button class="btn grey small" data-act="lock" data-i="lock">Verrouiller</button><button class="btn ghost small" data-act="exitDash" data-i="backSite">Retour site</button></div>
+<div class="tabs" id="tabs"></div><div id="tabBody"></div>
+</main>
+
+<footer><div class="wrap" style="padding:0"><b id="footBrand">CliniqueRDV Pro</b>
+<p data-i="foot">Démo concept — clinique fictive. Photos Unsplash (licence libre), à remplacer par les photos réelles du client à l'installation. Domaine non inclus.</p>
+<p class="mut" data-i="footLim">Démo : données dans ce navigateur. Version vendue : comptes serveur par rôle + base de données synchronisée.</p></div></footer>
+
+<div class="modal" id="pinModal"><div class="box"><h3 id="pinTitle">PIN Équipe</h3><p class="mut" id="pinHint"></p>
+<input id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+<input id="pinInput2" type="password" inputmode="numeric" maxlength="8" class="hidden" style="margin-top:.6rem" autocomplete="off">
+<p id="pinMsg" style="color:var(--bad)"></p>
+<div class="row"><button class="btn grow" data-act="pinOk">OK</button><button class="btn ghost" data-act="pinCancel" data-i="cancel">Annuler</button></div></div></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,Number(n)||0));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const today=()=>new Date().toISOString().slice(0,10);
+const IMG=id=>"https://images.unsplash.com/photo-"+id+"?w=900&q=80";
+const SEED={brand:{name:"CliniqueRDV Pro",color:"#0e7490",tel:"+212 6 00 00 00 00",addr:"Votre adresse, Casablanca",wa:"212600000000"},
+services:[
+{id:"s1",fr:"Consultation générale",ar:"فحص عام",price:250,dur:30,img:"1666214280557-f1b5022eb634"},
+{id:"s2",fr:"Dentaire — détartrage",ar:"طب الأسنان — تنظيف",price:300,dur:45,img:"1588776814546-1ffcf47267a5"},
+{id:"s3",fr:"Pédiatrie",ar:"طب الأطفال",price:280,dur:30,img:"1638202993928-7267aad84c31"},
+{id:"s4",fr:"Échographie",ar:"الفحص بالموجات",price:450,dur:40,img:"1576091160399-112ba8d25d1d"},
+{id:"s5",fr:"Analyses laboratoire",ar:"تحاليل مخبرية",price:180,dur:15,img:"1538108149393-fbbd81895907"},
+{id:"s6",fr:"Cardiologie ECG",ar:"طب القلب",price:400,dur:35,img:"1519494026892-80bbd2d6fd0d"}],
+doctors:[
+{id:"d1",name:"Dr. Sara Benali (démo)",specFr:"Médecine générale",specAr:"طب عام",img:"1594824476967-48c8b964273f"},
+{id:"d2",name:"Dr. Youssef Amrani (démo)",specFr:"Cardiologie",specAr:"طب القلب",img:"1622253692010-333f2da6031d"},
+{id:"d3",name:"Dr. Lina Haddad (démo)",specFr:"Pédiatrie",specAr:"طب الأطفال",img:"1594824476967-48c8b964273f"}],
+appts:[],patients:[],payments:[]};
+function demoData(){const d=today(),t=new Date(Date.now()+864e5).toISOString().slice(0,10);
+return{appts:[
+{id:uid(),name:"Fatima Zahra (démo)",phone:"0600000001",svc:"s1",doc:"d1",date:d,time:"09:30",note:"Contrôle",status:"confirmed"},
+{id:uid(),name:"Omar El Fassi (démo)",phone:"0600000002",svc:"s6",doc:"d2",date:d,time:"10:30",note:"ECG annuel",status:"waiting"},
+{id:uid(),name:"Khadija Bennani (démo)",phone:"0600000003",svc:"s3",doc:"d3",date:d,time:"11:00",note:"Vaccin enfant",status:"done"},
+{id:uid(),name:"Mehdi Rami (démo)",phone:"0600000004",svc:"s2",doc:"d1",date:t,time:"09:00",note:"",status:"confirmed"},
+{id:uid(),name:"Salma Idrissi (démo)",phone:"0600000005",svc:"s4",doc:"d1",date:t,time:"14:30",note:"",status:"confirmed"}],
+patients:[{id:uid(),name:"Fatima Zahra (démo)",phone:"0600000001",visits:4,last:d},{id:uid(),name:"Omar El Fassi (démo)",phone:"0600000002",visits:2,last:d},{id:uid(),name:"Khadija Bennani (démo)",phone:"0600000003",visits:6,last:d}],
+payments:[{id:uid(),label:"Consultation — Khadija (démo)",amount:280,date:d,method:"Espèces"},{id:uid(),label:"ECG — Omar (démo)",amount:400,date:d,method:"Carte"}]}}
+const STATUSES=["waiting","confirmed","done","cancelled"];
+function norm(raw){const s=structuredClone(SEED);if(!raw||typeof raw!=="object")return Object.assign(s,demoData());
+const b=raw.brand||{};s.brand={name:String(b.name||s.brand.name).slice(0,60),color:/^#[0-9a-f]{6}$/i.test(b.color||"")?b.color:s.brand.color,tel:String(b.tel||s.brand.tel).slice(0,25),addr:String(b.addr||s.brand.addr).slice(0,90),wa:String(b.wa||"").replace(/\D/g,"").slice(0,15)};
+if(Array.isArray(raw.services)&&raw.services.length)s.services=raw.services.slice(0,40).map(x=>({id:/^[a-z0-9]+$/i.test(x.id||"")?x.id:uid(),fr:String(x.fr||"Service").slice(0,70),ar:String(x.ar||x.fr||"خدمة").slice(0,70),price:clamp(x.price,0,100000),dur:clamp(x.dur,5,240),img:/^[0-9]+-[a-z0-9]+$/i.test(x.img||"")?x.img:"1666214280557-f1b5022eb634"}));
+if(Array.isArray(raw.doctors)&&raw.doctors.length)s.doctors=raw.doctors.slice(0,30).map(x=>({id:/^[a-z0-9]+$/i.test(x.id||"")?x.id:uid(),name:String(x.name||"Dr.").slice(0,70),specFr:String(x.specFr||"").slice(0,60),specAr:String(x.specAr||"").slice(0,60),img:/^[0-9]+-[a-z0-9]+$/i.test(x.img||"")?x.img:"1622253692010-333f2da6031d"}));
+const svcIds=new Set(s.services.map(x=>x.id)),docIds=new Set(s.doctors.map(x=>x.id));
+s.appts=(Array.isArray(raw.appts)?raw.appts:[]).slice(0,500).map(x=>({id:/^[a-z0-9]+$/i.test(x.id||"")?x.id:uid(),name:String(x.name||"").slice(0,80),phone:String(x.phone||"").slice(0,20),svc:svcIds.has(x.svc)?x.svc:s.services[0].id,doc:docIds.has(x.doc)?x.doc:s.doctors[0].id,date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")?x.date:today(),time:/^\d{2}:\d{2}$/.test(x.time||"")?x.time:"09:00",note:String(x.note||"").slice(0,160),status:STATUSES.includes(x.status)?x.status:"waiting"})).filter(x=>x.name);
+s.patients=(Array.isArray(raw.patients)?raw.patients:[]).slice(0,500).map(x=>({id:uid(),name:String(x.name||"").slice(0,80),phone:String(x.phone||"").slice(0,20),visits:clamp(x.visits,0,9999),last:/^\d{4}-\d{2}-\d{2}$/.test(x.last||"")?x.last:today()})).filter(x=>x.name);
+s.payments=(Array.isArray(raw.payments)?raw.payments:[]).slice(0,500).map(x=>({id:uid(),label:String(x.label||"").slice(0,100),amount:clamp(x.amount,0,1000000),date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")?x.date:today(),method:["Espèces","Carte","Virement"].includes(x.method)?x.method:"Espèces"}));
+return s}
+let DB;try{DB=norm(JSON.parse(localStorage.getItem("clinicrdv_db")||"null"))}catch(e){DB=norm(null)}
+const save=()=>{DB=norm(DB);localStorage.setItem("clinicrdv_db",JSON.stringify(DB))};
+let lang=localStorage.getItem("clinicrdv_lang")==="ar"?"ar":"fr",unlocked=false,tab="agenda";
+const T={fr:{services:"Services",doctors:"Médecins",book:"Rendez-vous",staff:"Espace Équipe",heroBadge:"Démo concept — clinique fictive",heroSub:"Réservez en ligne, recevez votre confirmation, et la clinique gère agenda, patients et caisse dans un seul système.",bookNow:"Prendre rendez-vous",seeServices:"Voir les services",fName:"Nom complet",fPhone:"Téléphone",fSvc:"Service",fDoc:"Médecin",fDate:"Date",fTime:"Heure",fNote:"Motif / note",confirm:"Confirmer le rendez-vous",g1:"Accueil moderne",g1s:"File d'attente réduite, dossiers prêts avant votre arrivée.",g2:"Dossier numérique",g2s:"Historique, ordonnances et paiements centralisés.",g3:"Suivi continu",g3s:"Rappels et contrôles planifiés automatiquement.",dash:"Tableau de bord clinique",lock:"Verrouiller",backSite:"Retour site",cancel:"Annuler",foot:"Démo concept — clinique fictive. Photos Unsplash (licence libre), à remplacer par les photos réelles du client à l'installation. Domaine non inclus.",footLim:"Démo : données dans ce navigateur. Version vendue : comptes serveur par rôle + base de données synchronisée.",booked:"✅ Rendez-vous enregistré ! La clinique vous confirmera par téléphone/WhatsApp.",taken:"⚠️ Ce créneau est déjà pris pour ce médecin, choisissez une autre heure.",min:"min",agenda:"Agenda",patients:"Patients",caisse:"Caisse",stats:"Statistiques",settings:"Réglages",todayAppts:"RDV aujourd'hui",waiting:"En attente",revenueDay:"Recette du jour",patientsN:"Patients",status:{waiting:"En attente",confirmed:"Confirmé",done:"Terminé",cancelled:"Annulé"},patient:"Patient",service:"Service",doctor:"Médecin",date:"Date",actions:"Actions",visits:"Visites",last:"Dernière visite",label:"Libellé",amount:"Montant",method:"Méthode",addPay:"Ajouter paiement",exportD:"Exporter les données",resetD:"Réinitialiser démo",brandSet:"Nom de la clinique",colorSet:"Couleur",telSet:"Téléphone",addrSet:"Adresse",saveSet:"Enregistrer",addSvc:"Ajouter un service",del:"Supprimer",priceSet:"Prix MAD",statsTitle:"Rendez-vous — 7 derniers jours",topSvc:"Services les plus demandés",pinCreate:"Créez le PIN Équipe (4 à 8 chiffres), puis confirmez-le.",pinEnter:"Entrez le PIN Équipe.",pinBad:"PIN incorrect.",pinMismatch:"Les deux PIN ne correspondent pas.",pinFormat:"PIN : 4 à 8 chiffres.",lockedMsg:"Trop d'essais. Réessayez dans",exportWarn:"Fichier privé : il contient les données patients. Continuer ?",resetWarn:"Réinitialiser toutes les données démo ?"},
+ar:{services:"الخدمات",doctors:"الأطباء",book:"حجز موعد",staff:"فضاء الفريق",heroBadge:"عرض تجريبي — عيادة افتراضية",heroSub:"احجز عبر الإنترنت، وتدير العيادة المواعيد والمرضى والصندوق في نظام واحد.",bookNow:"احجز موعداً",seeServices:"شاهد الخدمات",fName:"الاسم الكامل",fPhone:"الهاتف",fSvc:"الخدمة",fDoc:"الطبيب",fDate:"التاريخ",fTime:"الساعة",fNote:"السبب / ملاحظة",confirm:"تأكيد الموعد",g1:"استقبال عصري",g1s:"انتظار أقل وملفات جاهزة قبل وصولك.",g2:"ملف رقمي",g2s:"السجل والوصفات والأداءات في مكان واحد.",g3:"متابعة مستمرة",g3s:"تذكيرات ومراقبات مبرمجة تلقائياً.",dash:"لوحة تحكم العيادة",lock:"قفل",backSite:"عودة للموقع",cancel:"إلغاء",foot:"عرض تجريبي — عيادة افتراضية. الصور Unsplash حرة، تُستبدل بصور الزبون الحقيقية عند التركيب. المجال غير مشمول.",footLim:"تجريبي: البيانات في هذا المتصفح. النسخة المباعة: حسابات خادم حسب الدور وقاعدة بيانات متزامنة.",booked:"✅ تم تسجيل الموعد! ستؤكد العيادة بالهاتف/واتساب.",taken:"⚠️ هذا الوقت محجوز لهذا الطبيب، اختر ساعة أخرى.",min:"دقيقة",agenda:"المواعيد",patients:"المرضى",caisse:"الصندوق",stats:"الإحصائيات",settings:"الإعدادات",todayAppts:"مواعيد اليوم",waiting:"في الانتظار",revenueDay:"مداخيل اليوم",patientsN:"المرضى",status:{waiting:"في الانتظار",confirmed:"مؤكد",done:"انتهى",cancelled:"ملغي"},patient:"المريض",service:"الخدمة",doctor:"الطبيب",date:"التاريخ",actions:"إجراءات",visits:"الزيارات",last:"آخر زيارة",label:"الوصف",amount:"المبلغ",method:"الطريقة",addPay:"إضافة أداء",exportD:"تصدير البيانات",resetD:"إعادة تعيين التجريبي",brandSet:"اسم العيادة",colorSet:"اللون",telSet:"الهاتف",addrSet:"العنوان",saveSet:"حفظ",addSvc:"إضافة خدمة",del:"حذف",priceSet:"الثمن درهم",statsTitle:"المواعيد — آخر 7 أيام",topSvc:"الخدمات الأكثر طلباً",pinCreate:"أنشئ PIN الفريق (4 إلى 8 أرقام) ثم أكّده.",pinEnter:"أدخل PIN الفريق.",pinBad:"PIN غير صحيح.",pinMismatch:"الرقمان غير متطابقين.",pinFormat:"PIN: من 4 إلى 8 أرقام.",lockedMsg:"محاولات كثيرة. حاول بعد",exportWarn:"ملف خاص: يحتوي بيانات المرضى. متابعة؟",resetWarn:"إعادة تعيين كل البيانات التجريبية؟"}};
+const t=k=>T[lang][k]||k;
+const svcName=s=>lang==="ar"?s.ar:s.fr, svcById=id=>DB.services.find(s=>s.id===id)||DB.services[0], docById=id=>DB.doctors.find(d=>d.id===id)||DB.doctors[0];
+function applyBrand(){document.documentElement.style.setProperty("--brand",DB.brand.color);$("#brandName").textContent=DB.brand.name;$("#footBrand").textContent=DB.brand.name;$("#topTel").textContent=DB.brand.tel;$("#topAddr").textContent="📍 "+DB.brand.addr}
+function renderPublic(){applyBrand();
+$("#svcGrid").innerHTML=DB.services.map(s=>`<div class="card"><img src="${IMG(s.img)}" alt="" loading="lazy"><h3>${esc(svcName(s))}</h3><p class="mut">⏱ ${s.dur} ${t("min")}</p><p class="price">${s.price} MAD</p><a class="btn small" href="#rdv" data-pick="${esc(s.id)}">${t("bookNow")}</a></div>`).join("");
+$("#docGrid").innerHTML=DB.doctors.map(d=>`<div class="card"><img src="${IMG(d.img)}" alt="" loading="lazy"><h3>${esc(d.name)}</h3><p class="mut">${esc(lang==="ar"?d.specAr:d.specFr)}</p></div>`).join("");
+$("#bSvc").innerHTML=DB.services.map(s=>`<option value="${esc(s.id)}">${esc(svcName(s))} — ${s.price} MAD</option>`).join("");
+$("#bDoc").innerHTML=DB.doctors.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("");
+const times=[];for(let h=9;h<19;h++){times.push(String(h).padStart(2,"0")+":00",String(h).padStart(2,"0")+":30")}
+$("#bTime").innerHTML=times.map(x=>`<option>${x}</option>`).join("");$("#bDate").min=today();if(!$("#bDate").value)$("#bDate").value=today()}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+$$("[data-i]").forEach(el=>el.textContent=t(el.dataset.i));
+$("#heroTitle").textContent=lang==="ar"?"صحتك، موعد في دقيقة واحدة":"Votre santé, un rendez-vous en 1 minute";
+renderPublic();if(unlocked)renderDash()}
+$("#bookForm").addEventListener("submit",e=>{e.preventDefault();
+const a={id:uid(),name:$("#bName").value.trim().slice(0,80),phone:$("#bPhone").value.trim().slice(0,20),svc:$("#bSvc").value,doc:$("#bDoc").value,date:$("#bDate").value,time:$("#bTime").value,note:$("#bNote").value.trim().slice(0,160),status:"waiting"};
+if(DB.appts.some(x=>x.doc===a.doc&&x.date===a.date&&x.time===a.time&&x.status!=="cancelled")){$("#bookMsg").textContent=t("taken");return}
+DB.appts.push(a);
+const p=DB.patients.find(x=>x.phone===a.phone);if(p){p.visits++;p.last=a.date}else DB.patients.push({id:uid(),name:a.name,phone:a.phone,visits:1,last:a.date});
+save();$("#bookMsg").textContent=t("booked");e.target.reset();$("#bDate").value=today()});
+/* PIN */
+async function hashPin(pin,salt){const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin));return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+function openPin(){const has=!!localStorage.getItem("clinicrdv_pin");
+$("#pinHint").textContent=has?t("pinEnter"):t("pinCreate");$("#pinInput2").classList.toggle("hidden",has);
+$("#pinInput").value="";$("#pinInput2").value="";$("#pinMsg").textContent="";$("#pinModal").classList.add("open");$("#pinInput").focus()}
+async function pinOk(){const pin=$("#pinInput").value.trim();
+if(!/^\d{4,8}$/.test(pin)){$("#pinMsg").textContent=t("pinFormat");return}
+const stored=JSON.parse(localStorage.getItem("clinicrdv_pin")||"null");
+if(!stored){if(pin!==$("#pinInput2").value.trim()){$("#pinMsg").textContent=t("pinMismatch");return}
+const salt=uid()+uid();localStorage.setItem("clinicrdv_pin",JSON.stringify({salt,hash:await hashPin(pin,salt)}));unlock();return}
+const lock=JSON.parse(localStorage.getItem("clinicrdv_lock")||'{"n":0,"until":0}');
+if(Date.now()<lock.until){$("#pinMsg").textContent=t("lockedMsg")+" "+Math.ceil((lock.until-Date.now())/1000)+"s";return}
+if(await hashPin(pin,stored.salt)===stored.hash){localStorage.removeItem("clinicrdv_lock");unlock()}
+else{lock.n++;if(lock.n>=5){lock.until=Date.now()+5*60*1000;lock.n=0}localStorage.setItem("clinicrdv_lock",JSON.stringify(lock));$("#pinMsg").textContent=t("pinBad")}}
+function unlock(){unlocked=true;$("#pinModal").classList.remove("open");$("#publicView").classList.add("hidden");$("#dashView").classList.remove("hidden");renderDash();window.scrollTo(0,0)}
+function renderDash(){const tabs=["agenda","patients","caisse","stats","settings"];
+$("#tabs").innerHTML=tabs.map(x=>`<button data-tab="${x}" class="${tab===x?"on":""}">${t(x)}</button>`).join("");
+const d=today(),todays=DB.appts.filter(a=>a.date===d&&a.status!=="cancelled");
+const rev=DB.payments.filter(p=>p.date===d).reduce((s,p)=>s+p.amount,0);
+let h=`<div class="kpis"><div class="kpi"><b>${todays.length}</b><div class="mut">${t("todayAppts")}</div></div>
+<div class="kpi"><b>${DB.appts.filter(a=>a.status==="waiting").length}</b><div class="mut">${t("waiting")}</div></div>
+<div class="kpi"><b>${rev} MAD</b><div class="mut">${t("revenueDay")}</div></div>
+<div class="kpi"><b>${DB.patients.length}</b><div class="mut">${t("patientsN")}</div></div></div>`;
+if(tab==="agenda"){const list=[...DB.appts].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+h+=`<h3>${t("agenda")}</h3><div style="overflow-x:auto"><table><tr><th>${t("date")}</th><th>${t("patient")}</th><th>${t("service")}</th><th>${t("doctor")}</th><th>Status</th><th>${t("actions")}</th></tr>`+
+list.map(a=>`<tr><td>${esc(a.date)} ${esc(a.time)}</td><td>${esc(a.name)}<br><span class="mut">${esc(a.phone)} ${esc(a.note)}</span></td><td>${esc(svcName(svcById(a.svc)))}</td><td>${esc(docById(a.doc).name)}</td>
+<td><span class="badge ${a.status==="done"?"ok":a.status==="cancelled"?"bad":a.status==="waiting"?"warn":""}">${t("status")[a.status]}</span></td>
+<td><div class="row">${STATUSES.filter(s=>s!==a.status).map(s=>`<button class="btn ghost small" data-status="${s}" data-id="${esc(a.id)}">${t("status")[s]}</button>`).join("")}</div></td></tr>`).join("")+"</table></div>"}
+if(tab==="patients"){h+=`<h3>${t("patients")}</h3><div style="overflow-x:auto"><table><tr><th>${t("patient")}</th><th>${t("fPhone")}</th><th>${t("visits")}</th><th>${t("last")}</th></tr>`+
+DB.patients.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.phone)}</td><td>${p.visits}</td><td>${esc(p.last)}</td></tr>`).join("")+"</table></div>"}
+if(tab==="caisse"){const tot=DB.payments.reduce((s,p)=>s+p.amount,0);
+h+=`<h3>${t("caisse")} — Total: ${tot} MAD</h3><form id="payForm" class="book"><div><label>${t("label")}</label><input id="payLabel" required maxlength="100"></div>
+<div><label>${t("amount")} MAD</label><input id="payAmount" type="number" min="0" max="1000000" required></div>
+<div><label>${t("method")}</label><select id="payMethod"><option>Espèces</option><option>Carte</option><option>Virement</option></select></div>
+<div style="align-self:end"><button class="btn">${t("addPay")}</button></div></form>
+<div style="overflow-x:auto;margin-top:1rem"><table><tr><th>${t("date")}</th><th>${t("label")}</th><th>${t("amount")}</th><th>${t("method")}</th></tr>`+
+[...DB.payments].reverse().map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.label)}</td><td>${p.amount} MAD</td><td>${esc(p.method)}</td></tr>`).join("")+"</table></div>"}
+if(tab==="stats"){const days=[...Array(7)].map((_,i)=>new Date(Date.now()-(6-i)*864e5).toISOString().slice(0,10));
+const counts=days.map(dy=>DB.appts.filter(a=>a.date===dy&&a.status!=="cancelled").length),mx=Math.max(1,...counts);
+h+=`<h3>${t("statsTitle")}</h3><div class="bar" style="margin-bottom:1.6rem">${counts.map((c,i)=>`<div style="height:${Math.round(c/mx*100)}%"><span>${days[i].slice(5)} · ${c}</span></div>`).join("")}</div><h3>${t("topSvc")}</h3>`+
+DB.services.map(s=>({s,n:DB.appts.filter(a=>a.svc===s.id).length})).sort((a,b)=>b.n-a.n).map(x=>`<div class="card" style="margin:.4rem 0"><b>${esc(svcName(x.s))}</b> — ${x.n} RDV · ${x.n*x.s.price} MAD</div>`).join("")}
+if(tab==="settings"){h+=`<h3>${t("settings")}</h3><form id="setForm" class="book">
+<div><label>${t("brandSet")}</label><input id="setName" value="${esc(DB.brand.name)}" maxlength="60"></div>
+<div><label>${t("colorSet")}</label><input id="setColor" type="color" value="${esc(DB.brand.color)}"></div>
+<div><label>${t("telSet")}</label><input id="setTel" value="${esc(DB.brand.tel)}" maxlength="25"></div>
+<div><label>${t("addrSet")}</label><input id="setAddr" value="${esc(DB.brand.addr)}" maxlength="90"></div>
+<div style="align-self:end"><button class="btn">${t("saveSet")}</button></div></form>
+<h3>${t("services")}</h3>`+DB.services.map(s=>`<div class="card row" style="margin:.4rem 0"><b class="grow">${esc(svcName(s))}</b><span>${s.price} MAD</span><button class="btn red small" data-delsvc="${esc(s.id)}">${t("del")}</button></div>`).join("")+
+`<form id="svcForm" class="book" style="margin-top:1rem"><div><label>${t("fSvc")} FR</label><input id="svcFr" required maxlength="70"></div>
+<div><label>${t("fSvc")} عربي</label><input id="svcAr" maxlength="70"></div>
+<div><label>${t("priceSet")}</label><input id="svcPrice" type="number" min="0" max="100000" required></div>
+<div style="align-self:end"><button class="btn">${t("addSvc")}</button></div></form>
+<div class="row" style="margin-top:1.2rem"><button class="btn grey" data-act="export">${t("exportD")}</button><button class="btn red" data-act="reset">${t("resetD")}</button></div>`}
+$("#tabBody").innerHTML=h;
+const pf=$("#payForm");if(pf)pf.addEventListener("submit",e=>{e.preventDefault();DB.payments.push({id:uid(),label:$("#payLabel").value.slice(0,100),amount:clamp($("#payAmount").value,0,1000000),date:today(),method:$("#payMethod").value});save();renderDash()});
+const sf=$("#setForm");if(sf)sf.addEventListener("submit",e=>{e.preventDefault();DB.brand.name=$("#setName").value.slice(0,60);DB.brand.color=/^#[0-9a-f]{6}$/i.test($("#setColor").value)?$("#setColor").value:DB.brand.color;DB.brand.tel=$("#setTel").value.slice(0,25);DB.brand.addr=$("#setAddr").value.slice(0,90);save();applyBrand();renderDash()});
+const vf=$("#svcForm");if(vf)vf.addEventListener("submit",e=>{e.preventDefault();DB.services.push({id:uid(),fr:$("#svcFr").value.slice(0,70),ar:($("#svcAr").value||$("#svcFr").value).slice(0,70),price:clamp($("#svcPrice").value,0,100000),dur:30,img:"1666214280557-f1b5022eb634"});save();renderPublic();renderDash()})}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-act],[data-tab],[data-status],[data-delsvc],[data-pick]");if(!el)return;
+if(el.dataset.pick){$("#bSvc").value=el.dataset.pick;return}
+if(el.dataset.tab){tab=el.dataset.tab;renderDash();return}
+if(el.dataset.status){if(!unlocked)return;const a=DB.appts.find(x=>x.id===el.dataset.id);if(a){a.status=el.dataset.status;
+if(a.status==="done"&&!DB.payments.some(p=>p.label.includes(a.id))){DB.payments.push({id:uid(),label:svcName(svcById(a.svc))+" — "+a.name+" ["+a.id+"]",amount:svcById(a.svc).price,date:today(),method:"Espèces"})}
+save();renderDash()}return}
+if(el.dataset.delsvc){if(!unlocked||DB.services.length<=1)return;DB.services=DB.services.filter(s=>s.id!==el.dataset.delsvc);save();renderPublic();renderDash();return}
+const act=el.dataset.act;
+if(act==="lang"){lang=lang==="ar"?"fr":"ar";localStorage.setItem("clinicrdv_lang",lang);applyLang()}
+if(act==="staff"){unlocked?unlock():openPin()}
+if(act==="pinOk")pinOk();
+if(act==="pinCancel")$("#pinModal").classList.remove("open");
+if(act==="lock"){unlocked=false;$("#dashView").classList.add("hidden");$("#publicView").classList.remove("hidden")}
+if(act==="exitDash"){$("#dashView").classList.add("hidden");$("#publicView").classList.remove("hidden")}
+if(act==="export"){if(!unlocked)return;if(!confirm(t("exportWarn")))return;
+const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="clinicrdv-export.json";a.click();URL.revokeObjectURL(a.href)}
+if(act==="reset"){if(!unlocked)return;if(!confirm(t("resetWarn")))return;localStorage.removeItem("clinicrdv_db");DB=norm(null);save();renderPublic();renderDash()}});
+applyLang();
+</script></body></html>
